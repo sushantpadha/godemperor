@@ -21,6 +21,7 @@
 | [15](#15-deployment) | Sharing, soundboard and bots | On hold |
 | [16](#16-we-dont-know-what-makes-the-film-sound-right) | We measure faults and not the qualities of the film voice | Open, step 2 |
 | [17](#17-the-code-isnt-ready-to-publish) | Rules, limits and one model are tangled together | Open, step 4 |
+| [18](#18-the-pitch-climbs-within-the-limit) | The tone goes high in film 01 and every check passes | Open, step 2 |
 
 ## 1. Survey the whole pipeline
 
@@ -55,7 +56,7 @@ A direction has to reach the basics first: speed up, slow down, stress a word, g
 
 1. Write a direction for each development line, from the film's feature card and the listener's description.
 2. Test each basic alone on one neutral line. Ask for "faster" and "slower", and check that the listener and the measurements both notice.
-3. Test full directions, starting with film line 03.
+3. Test full directions, starting with film line 01 and then 03. The listener's notes on [film 01](FEEDBACK.md#film-01-against-the-real-clip) are the first complete direction we have.
 4. Compare with the same line rendered without a direction, using the same seeds.
 
 The 0.6B model ignores written directions, even when we pass them past the library. Changing only the reference clip isn't enough either. It moved the tone in our test and barely moved the pace. [The test results](docs/learnings.md#the-model) have the numbers.
@@ -82,7 +83,7 @@ Next: compare neighboring phrases for pitch and tone, and score takes by distanc
 
 "Deter" lasted 0.92 s in version 2, 0.48 s now and 0.56 s in the film. Nothing limits the length of one word, so this can come back.
 
-Next: reject a take if a word lasts much longer than its syllables call for. Done when `movie/01/v2.mp3` fails and the film clip passes.
+Next: reject a take if a word lasts much longer than its syllables call for. Done when `movie/01/v2.mp3` fails and the film clip passes. The listener also wants the R in "deter" stressed, so a longer R is fine when a direction asks for it.
 
 ## 7. Commas get no planned pause
 
@@ -158,3 +159,9 @@ Done when we have a short list of features that agree with the listener, and a l
 Wait until step 3 picks a route. Then split it into a direction, a plan, a voice model behind one interface, an edit step and an evaluation that also runs alone. Add pinned dependencies, a saved record for each experiment, a license for our code, and notes on the model licenses and on cloning a real person's voice.
 
 Done when a new model needs one small adapter and a clean checkout can repeat the published numbers.
+
+## 18. The pitch climbs within the limit
+
+In film 01, version 4.1 climbs from 91 to 101 Hz over "we may not be able to deter", and the listener heard the tone go high. The film ends near 80 Hz. Our checks look for pitch above 115 Hz and a last word above 115 Hz, so this passed.
+
+Next: measure the slope over each phrase and compare the last word with the start of its phrase. Growls have no clear pitch, so skip phrases with too few pitched frames. Done when this take fails, the favorites pass, and a direction can still ask for a rise (issue 9).

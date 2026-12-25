@@ -32,9 +32,11 @@ Build a feature card for every film clip and every one of ours (issue 16). It co
 - **New lines:** no original exists, so compare with the range of the film clips.
 - **Raw waveforms:** show them to people, but don't score them. Two good readings of one line never match sample by sample.
 
-Write the listener's description beside the numbers, such as "contempt, rising, then throws away 'stolen lives'". The film card and that description become the first directions in step 3.
+Start with film 01, where the listener has already compared both clips. Write the listener's description beside the numbers, such as "contempt, rising, then throws away 'stolen lives'". The film card and that description become the first directions in step 3.
 
 **Test the card before trusting it.** It has to find the faults in [FEEDBACK.md](FEEDBACK.md) that a person already heard, prefer each `favorite.mp3` to the take it beat, and it has to place film clips closer to each other than to ours. Drop any feature that fails. Music, noise and the mask effect are in the film clips too, so check which features they distort.
+
+Measure how the pitch moves across a phrase, and not only how high it is. Film 01 passed every check while its pitch climbed (issue 18).
 
 **Done when** each film line has a card and a direction the listener agrees with, and we know which features to believe.
 
@@ -50,7 +52,12 @@ This is the main experiment (issues 1 and 3). Each direction covers pace, emphas
 | C. Edit the sound after rendering | Change length, pitch and loudness of single words | Can sound processed, and the listener already disliked version 4's edits |
 | D. Perform it, then convert the voice | A person acts the line and a converter makes it Doom | Needs a person for every line |
 
-Start with one line, film 03, on every route. It needs a rise, two long pauses and a soft, fast phrase, and the listener has already described it. Drop routes that clearly fail, then run the rest on all the development lines, with and without the direction.
+Start with two lines on every route:
+
+1. **Film 01**, for the basics. The listener has given exact directions for it: start slower, wait longer, break after "something", then stress the R in "deter" without the pitch going up. [The notes](FEEDBACK.md#film-01-against-the-real-clip) have the numbers.
+2. **Film 03**, for drama. It needs a rise, two long pauses and a soft, fast phrase.
+
+Drop routes that clearly fail, then run the rest on all the development lines, with and without the direction.
 
 **Score three things separately:** did it follow the direction, does it still sound like Doom, and are the words clear?
 
@@ -79,4 +86,4 @@ Build it only around the winner (issue 17).
 
 ## Where to stop and ask
 
-Stop for the listener after step 2 (are the directions right?), after film 03 in step 3 (which routes sound promising?) and at the end of step 3 (which one do we build?).
+Stop for the listener after step 2 (are the directions right?), after film 01 and 03 in step 3 (which routes sound promising?) and at the end of step 3 (which one do we build?).

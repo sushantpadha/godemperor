@@ -2,12 +2,30 @@
 
 The listener decides what is good. The judge only filters out known faults. Add a row after each listening session, in the listener's own words, then turn new problems into entries in [ISSUES.md](ISSUES.md).
 
-## Version 4.1, waiting for a verdict
+## Version 4.1
 
 It keeps each line whole and makes sure sentences are at least 700 ms apart.
 
 | Clip | What the listener heard | What changes |
 | --- | --- | --- |
+| Latveria | "Great for the deadpan style we have" | New favorite. Keep 700 ms as the default between sentences. |
+| Every empire | "The new clip gets darker and it's great, new fave" | New favorite. |
+| Film 01 | Not so good. See the notes below. | First test for directions. See issue 3. |
+
+### Film 01 against the real clip
+
+The listener described the difference from the film. The numbers come from our word alignment, which can be off by a few hundredths of a second.
+
+| Part | What the listener asked for | Film | Version 4.1 |
+| --- | --- | --- | --- |
+| "Something's coming" | A tiny bit slower | 4.5 syllables per second | 4.7 |
+| Pause after it | 1.3 times as long, so about 0.9 s | 2.34 s | 0.70 s |
+| Second "something" | A gap after it | 0.36 s long, then a 0.08 s gap | 0.46 s long, then a 0.06 s gap |
+| "May not be able to deter" | Speed up a tiny bit | 4.3 syllables per second | 4.8 |
+| "Deter" | Stress the R without changing the tone | 0.56 s, near 80 Hz | 0.52 s, near 101 Hz |
+| Whole second phrase | "Your tone went high" | Too little clear pitch to follow | Climbs from 91 to 101 Hz |
+
+Two notes don't match the numbers. We already say "may not be able to deter" faster than the film, and the film's gap after "something" is short too. Our longer "something" may be what makes the phrase feel slow and unbroken. Try both readings and let the listener choose.
 
 ## Blind test: version 4 against unedited whole lines
 
