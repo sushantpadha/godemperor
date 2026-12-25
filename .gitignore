@@ -1,0 +1,11 @@
+.venv
+__pycache__/
+
+# Film audio, cloned recordings and private lines stay on this machine.
+movie/source/
+movie/*/*
+!movie/*/line.txt
+examples/
+temp/
+tests/recordings/
+docs/report.html

@@ -1,0 +1,39 @@
+{
+  "reference": [
+    "movie/07/film.wav",
+    "movie/04/film.wav"
+  ],
+  "anchors": [
+    "movie/01/film.wav",
+    "movie/02/film.wav",
+    "movie/03/film.wav",
+    "movie/04/film.wav",
+    "movie/05/film.wav",
+    "movie/06/film.wav",
+    "movie/07/film.wav",
+    "movie/08/film.wav",
+    "movie/09/film.wav"
+  ],
+  "min_similarity": 0.96,
+  "high_hz": 115,
+  "max_high_share": 0.4,
+  "max_clear_share": 0.45,
+  "min_bright_db": -20,
+  "pace": 3.9,
+  "pace_range": [2.6, 4.7],
+  "last_phrase_pace": 1,
+  "min_tempo": 0.95,
+  "word_gap_ms": 110,
+  "comma_gap_ms": 300,
+  "word_dip_db": -12,
+  "max_inner_pause_ms": 900,
+  "gap_ms": {
+    "between": 500,
+    "last": 770,
+    "question": 1070
+  },
+  "min_letter": -3,
+  "takes_per_round": 6,
+  "rounds": 3,
+  "attempts": 4
+}
