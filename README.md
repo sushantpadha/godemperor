@@ -4,18 +4,22 @@
 
 Type a line and get a recording in the voice of the film's Doctor Doom. Everything runs on one laptop with a 6 GB NVIDIA GPU.
 
+## What Doom sounds like
+
+Listen to [Doctor Doom Isolated Dialogue](https://www.youtube.com/watch?v=2pLcgvrzRrQ) on YouTube. This is the sound we're after, and we'll add more references here.
+
 ## Make a line
 
 ```sh
 .venv/bin/python pipeline.py "Bring me the red controller."
 ```
 
-The recording lands in `examples/bring-me-the-red-controller/v4.mp3`. The JSON beside it lists the settings, measurements and faults. Run the command again for another take, saved as `v4-2.mp3`. Nothing gets overwritten.
+The recording lands in `examples/bring-me-the-red-controller/v4.1.mp3`. The JSON beside it lists the settings, measurements and faults. Run the command again for another take, saved as `v4.1-2.mp3`. Nothing gets overwritten.
 
 | Option | What it does |
 | --- | --- |
 | `"First line." "Second line."` | Renders several lines and loads the models once |
-| `"You may leave \| through the window."` | Forces a pause at the `\|` |
+| `"You may leave \| through the window."` | Splits the line there and pauses |
 | `--movie 05` or `--movie all` | Renders film lines, to compare with the original |
 | `--temp "Any line."` | Writes to `temp/`, which you can empty at any time |
 
@@ -40,10 +44,12 @@ The repository has no audio. To make the voice, add your own clips as `movie/01/
 | --- | --- |
 | `pipeline.py`, `judge.py`, `voice.json` | The pipeline, the checks and the settings |
 | `movie/NN/` | A film clip, its words and our attempt from each version |
-| `examples/` | New lines with no original to copy, for learning from feedback |
+| `examples/` | New lines with no original to copy, for learning from feedback. `favorite.mp3` is a take the listener loved |
 | `temp/` | Scratch space |
 | [FEEDBACK.md](FEEDBACK.md) | What the listener said about each version |
-| [ISSUES.md](ISSUES.md) | What to work on next |
+| [PLAN.md](PLAN.md) | The steps to version 5 |
+| [ISSUES.md](ISSUES.md) | Each problem in detail |
+| [docs/research.md](docs/research.md) | Models, voice features and ways to evaluate them, with sources |
 | [docs/learnings.md](docs/learnings.md) | How it works and what we found out |
 | [docs/glossary.md](docs/glossary.md) | Terms |
 

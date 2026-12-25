@@ -21,21 +21,31 @@ def take(clarity, **changes):
     words = [dict(word=w, letters=[0] * (len(w) - 1) + [c])
              for w, c in zip(("KNEEL", "BEFORE", "LATVERIA"), clarity)]
     return dict(dict(heard=dict(words=words, error=0, extra=[]), similarity=.985,
-                     cut_off=False, longest_pause_ms=0, high_share=0, clear_share=0, bright=-15, ending=0, final_pace=3, target=3, tempo=1), **changes)
+                     cut_off=False, longest_pause_ms=0, high_share=0, clear_share=0, bright=-15, ending=0, pace=3, target=3), **changes)
 
 
 class Planning(unittest.TestCase):
-    def split(self, text):
-        return [(p["text"], p["gap_ms"]) for p in pipeline.plan(pipeline.normalise(text), CONFIG)]
+    def test_line_stays_whole(self):
+        self.assertEqual([p["text"] for p in pipeline.plan("I saw it. All of it. Who won?", CONFIG)],
+                         ["I saw it. All of it. Who won?"])
+        self.assertEqual([p["text"] for p in pipeline.plan("You may leave | through the window.", CONFIG)],
+                         ["You may leave", "through the window."])
 
-    def test_beats(self):
-        self.assertEqual(self.split(DINNER), [("You had one responsibility.", 770), ("The rice.", 0)])
-        self.assertEqual(self.split("I saw it. All of it. Who won?"),
-                         [("I saw it.", 500), ("All of it.", 1070), ("Who won?", 0)])
-        self.assertEqual(self.split("Richards, open the door."), [("Richards, open the door.", 0)])
-        self.assertEqual(self.split("Good. Now kneel."), [("Good. Now kneel.", 0)])
-        self.assertEqual(self.split("You may leave | through the window."),
-                         [("You may leave", 770), ("through the window.", 0)])
+    def test_sentence_ends(self):
+        for text, ends in (("I saw it. \"All of it.\" Who won?", [2, 5]), ("Doom will remember... this.", []),
+                           ("Before this day is done, we shall wait.", []), ("One-two! Three.", [1])):
+            self.assertEqual(pipeline.sentence_ends(text), ends, text)
+
+    def test_only_short_pauses_grow(self):
+        rate, tone = judge.RATE, np.sin(np.arange(judge.RATE) * .1)
+        words = [dict(end=1.0, start=0), dict(start=1.2, end=2.2)]
+        audio = np.concatenate([tone, np.zeros(rate // 5), tone])
+        longer, count = pipeline.lengthen(audio, words, "Kneel. Now.", CONFIG)
+        gap = np.diff(judge.speech(longer)[2][0])[0]
+        self.assertEqual(count, 1)
+        self.assertAlmostEqual(gap, CONFIG["sentence_gap_ms"] / 1000, delta=.05)
+        same, count = pipeline.lengthen(audio, words, "Kneel, now.", CONFIG)
+        self.assertEqual((count, len(same)), (0, len(audio)))
 
     def test_words_survive(self):
         for text in ("\"Enough!\" he said. \"Sit.\"", "One - two; three: four", "Wait... what?"):
@@ -157,7 +167,7 @@ class KnownRecordings(unittest.TestCase):
         audio, text = judge.read(A1), "Consider your error. Then return."
         rate = judge.RATE
         self.assertTrue(self.faults(audio[:int(3.6 * rate)], text), "last word cut")
-        self.assertTrue(self.faults(pipeline.stretch(audio, 1.4), text), "too fast")
+        self.assertTrue(self.faults(np.interp(np.arange(0, len(audio), 1.6), np.arange(len(audio)), audio), text), "too fast")
         for wrong in ("terror", "errors", "era"):
             self.assertTrue(self.faults(audio, f"Consider your {wrong}. Then return."), wrong)
         dinner = judge.read(OLD_DINNER)

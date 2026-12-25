@@ -1,7 +1,7 @@
 """Turn a line of dialogue into a checked recording in Doom's voice.
 
-    .venv/bin/python pipeline.py "Bring me the red controller."   # examples/bring-me-.../v4.mp3
-    .venv/bin/python pipeline.py --movie 05                       # movie/05/v4-2.mp3
+    .venv/bin/python pipeline.py "Bring me the red controller."   # examples/bring-me-.../v4.1.mp3
+    .venv/bin/python pipeline.py --movie 05                       # movie/05/v4.1-2.mp3
     .venv/bin/python pipeline.py --temp "Just trying this."       # temp/
 
 Run it again for another take. It never overwrites one. Plan the beats, render several takes of each phrase, let the judge pick one,
@@ -21,15 +21,12 @@ import numpy as np
 
 from judge import RATE, Judge, brightness, levels, pace, read, register, speech, spoken, syllables
 
-VERSION = "4"  # Raise this when a change to the code or voice.json changes the sound.
+VERSION = "4.1"  # Raise this when a change to the code or voice.json changes the sound.
 MODEL = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
 ROOT = Path(__file__).resolve().parent
 SHORT = {"Mr.": "Mister", "Mrs.": "Missus", "Ms.": "Miz", "Dr.": "Doctor", "St.": "Saint", "vs.": "versus"}
 ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
         "fifteen sixteen seventeen eighteen nineteen").split()
-# A gap after one of these would split words that belong together, as in "the | rice".
-LEANING = set("""A AN THE OF TO IN ON AT BY FOR FROM WITH MY YOUR HIS HER ITS OUR THEIR I YOU HE SHE IT WE THEY
-AND OR BUT IF AS THAT IS AM ARE WAS WERE BE HAS HAVE HAD DO DOES DID WILL SHALL MAY CAN MUST NOT NO""".split())
 TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 
 
@@ -58,30 +55,29 @@ def normalise(text):
 
 
 def plan(text, config):
-    """Split a line into phrases. A | in the text forces a break."""
-    parts = re.split(r"(?<=[.!?;:\u2026])[\"')]*\s+|\s*\|\s*|\s*[\u2014\u2013]\s*|\s+--?\s+", text)
+    """Keep the line whole, because cutting it up sounded janky. Only a | splits it."""
     phrases = []
-    for part in filter(spoken, parts):
+    for part in filter(spoken, re.split(r"\s*\|\s*", text)):
         if phrases and sum(map(syllables, spoken(phrases[-1]))) < 2:
             phrases[-1] += " " + part  # A lone syllable renders badly by itself.
         else:
             phrases.append(part)
-    gaps = config["gap_ms"]
     last = len(phrases) - 1
-    return [dict(text=p, gap_ms=0 if i == last else gaps["between"] if i < last - 1 else
-                 gaps["question"] if phrases[last].rstrip("\"')").endswith("?") else gaps["last"],
-                 pace=config["pace"] * (config["last_phrase_pace"] if i == last and last else 1))
+    return [dict(text=p, gap_ms=0 if i == last else config["sentence_gap_ms"], pace=config["pace"])
             for i, p in enumerate(phrases)]
 
 
-def stretch(audio, tempo):
-    if abs(tempo - 1) < .01:
-        return audio
-    data = subprocess.run(
-        ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-",
-         "-af", f"atempo={tempo}", "-f", "f32le", "-"],
-        input=np.asarray(audio, "<f4").tobytes(), capture_output=True, check=True).stdout
-    return np.frombuffer(data, "<f4")
+def sentence_ends(text):
+    """Return the index of each word that ends a sentence, leaving out the last. An ellipsis doesn't count."""
+    words = [w for w in re.split(r"[\s\-\u2013\u2014]+", text) if spoken(w)]
+    ends = [i for i, w in enumerate(words) if re.search(r"(?<!\.)[.!?][\"')\u201d\u2019]*$", w)]
+    return [i for i in ends if i < len(words) - 1]
+
+
+def silence(pauses, before, after):
+    """Return the longest pause between two words, as a start and an end."""
+    near = [(a, b) for a, b in pauses if a < after + .1 and b > before - .1]
+    return max(near, key=lambda p: p[1] - p[0], default=None)
 
 
 def faint(heard, config):
@@ -94,31 +90,26 @@ def smooth(clear_share, bright, config):
     return clear_share > config["max_clear_share"] or bright < config["min_bright_db"]
 
 
-def space(audio, words, text, config):
-    """Add small gaps after content words, where the voice already dips. Words keep their speed."""
-    level, cuts = levels(audio), []
-    marks = [w[-1] in ",;:" for w in re.split(r"[\s\-]+", text) if spoken(w)]
-    for i, (word, following) in enumerate(zip(words, words[1:])):
-        comma = marks[i] if len(marks) == len(words) else False
-        if word["word"] in LEANING and not comma:
-            continue
-        a = max(0, int(word["end"] * 100) - 3)
-        window = level[a:int(following["start"] * 100) + 3]
-        if not len(window) or window.min() > config["word_dip_db"]:
-            continue  # The words run together, so a gap here would cut into a sound.
-        quiet = int((window < -26).sum()) * 10
-        extra = config["comma_gap_ms" if comma else "word_gap_ms"] - quiet
-        if extra > 20:
-            cuts.append(((a + int(window.argmin())) * RATE // 100, extra * RATE // 1000))
+def lengthen(audio, words, text, config):
+    """Bring each pause between sentences up to the planned length. Nothing else in the take changes."""
+    level, pauses, cuts = levels(audio), speech(audio)[2], []
+    for i in sentence_ends(text):
+        before, after = words[i]["end"], words[i + 1]["start"]
+        found = silence(pauses, before, after)
+        a, b = found or (max(0, before - .03), after + .03)
+        extra = config["sentence_gap_ms"] / 1000 - (b - a if found else 0)
+        window = level[int(a * 100):max(int(b * 100), int(a * 100) + 1)]
+        if extra > .02 and len(window):
+            cuts.append((int((a + window.argmin() / 100) * RATE), int(extra * RATE)))
     fade, parts, at = np.linspace(0, 1, RATE // 100), [], 0
-    for cut, gap in cuts + [(len(audio), 0)]:
-        part = np.array(audio[at:cut], dtype=float)
+    for place, gap in cuts + [(len(audio), 0)]:
+        part = np.array(audio[at:place], dtype=float)
         if at and len(part) > len(fade):
             part[:len(fade)] *= fade
         if gap and len(part) > len(fade):
             part[-len(fade):] *= fade[::-1]
         parts += [part, np.zeros(gap)]
-        at = cut
+        at = place
     return np.concatenate(parts), len(cuts)
 
 
@@ -135,9 +126,7 @@ def rank(takes, config):
     noises = [set(t["heard"]["extra"]) for t in takes]
     usual = {x for n in noises for x in n if enough and sum(x in m for m in noises) > len(takes) / 2}
     for take, row, noise in zip(takes, weak, noises):
-        ratio = take["final_pace"] / take["target"]
-        # Two or three syllables stretch naturally, so a short reveal may run slower.
-        slowest = .5 if sum(syllables(w["word"]) for w in take["heard"]["words"]) < 4 else .8
+        ratio = take["pace"] / take["target"]
         checks = {"unclear word": (row & ~blind).any(), "extra sound": noise - usual,
                   "high voice": take["high_share"] > config["max_high_share"],
                   "smooth voice": smooth(take["clear_share"], take["bright"], config),
@@ -146,10 +135,10 @@ def rank(takes, config):
                   "cut off": take["cut_off"],
                   # Pace leaves silence out, so a take that stalls mid-phrase needs its own check.
                   "long silence": take["longest_pause_ms"] > config["max_inner_pause_ms"],
-                  "pace": not slowest <= ratio <= 1.2}
+                  "pace": not .5 <= ratio <= 1.25}
         take["faults"] = [name for name, bad in checks.items() if bad]
         take["excused"] = dict(letters=[int(k) for k in np.flatnonzero(blind)], extra=sorted(usual))
-        take["cost"] = float(len(take["faults"]) + 2 * abs(np.log(ratio)) + (1 - take["tempo"])
+        take["cost"] = float(len(take["faults"]) + 2 * abs(np.log(ratio))
                              + 10 * (1 - take["similarity"]) + 3 * take["heard"]["error"] + take["high_share"] + 2 * take["clear_share"])
     return sorted(takes, key=lambda t: t["cost"])
 
@@ -220,11 +209,8 @@ class Performer:
             except ValueError:
                 continue
         for i, clip, (_, end, pauses), heard, voice in ready:
-            natural = pace(clip, words)
-            tempo = float(np.clip(phrase["pace"] / natural, self.config["min_tempo"], 1))
             high, ending, clear = voice.result()
-            yield dict(audio=clip, seed=seed, take=i, heard=heard, natural_pace=round(natural, 2),
-                       tempo=round(tempo, 3), final_pace=natural * tempo, target=phrase["pace"],
+            yield dict(audio=clip, seed=seed, take=i, heard=heard, pace=round(pace(clip, words), 2), target=phrase["pace"],
                        similarity=round(float(self.voiceprint(clip) @ self.anchor), 4),
                        high_share=round(high, 2), ending=round(ending, 2),
                        clear_share=round(clear, 2), bright=round(brightness(clip), 1),
@@ -266,10 +252,7 @@ class Performer:
         lead, tail = .06, .15
         for i, phrase in enumerate(phrases):
             take, tried = self.phrase(phrase, first_seed)
-            audio, slower = take.pop("audio"), take["tempo"]
-            audio = stretch(audio, slower)
-            timed = [dict(w, start=w["start"] / slower, end=w["end"] / slower) for w in take["heard"]["words"]]
-            audio, take["gaps_added"] = space(audio, timed, phrase["text"], self.config)
+            audio, take["pauses_lengthened"] = lengthen(take.pop("audio"), take["heard"]["words"], phrase["text"], self.config)
             start, end, _ = speech(audio)
             last = i == len(phrases) - 1
             a, b = int((start - lead) * RATE), int((end + (.35 if last else tail)) * RATE)
@@ -309,20 +292,18 @@ class Performer:
             faults.append("unclear: " + ", ".join(heard["words"][k]["word"] for k in words))
         if set(heard["extra"]) - extra:
             faults.append(f"extra sound, heard: {heard['heard']}")
-        pauses, at = speech(audio)[2], 0
-        ends = []
-        for p in phrases[:-1]:
+        pauses, wanted, at = speech(audio)[2], self.config["sentence_gap_ms"], 0
+        ends = set()
+        for p in phrases:
+            ends |= {at + i for i in sentence_ends(p["text"])}
             at += len(spoken(p["text"]))
-            ends.append((heard["words"][at - 1]["end"], heard["words"][at]["start"], p["gap_ms"]))
-        measured = []
-        for before, after, wanted in ends:
-            gap = max((b - a for a, b in pauses if a < after + .1 and b > before - .1), default=0)
-            measured.append(round(gap * 1000))
-            if abs(gap * 1000 - wanted) > 100:
-                faults.append(f"pause is {gap * 1000:.0f} ms, planned {wanted}")
+            ends.add(at - 1)  # A | also ends a phrase.
+        planned = [silence(pauses, heard["words"][i]["end"], heard["words"][i + 1]["start"])
+                   for i in sorted(ends) if i < at - 1]
+        measured = [round(1000 * (p[1] - p[0])) if p else 0 for p in planned]
+        faults += [f"pause is {gap} ms, planned {wanted}" for gap in measured if not wanted - 100 <= gap <= 2 * wanted]
         limit = self.config["max_inner_pause_ms"] / 1000
-        stray = [b - a for a, b in pauses if b - a > limit
-                 and not any(a < after + .1 and b > before - .1 for before, after, _ in ends)]
+        stray = [b - a for a, b in pauses if b - a > limit and (a, b) not in planned]
         if stray:
             faults.append(f"long silence, {max(stray):.1f} s")
         high, ending, clear = register(audio, self.config["high_hz"], heard["words"][-1]["start"])

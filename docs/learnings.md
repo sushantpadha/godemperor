@@ -2,12 +2,11 @@
 
 ## What happens to a line
 
-1. The code writes numbers and titles as words, then splits the line at sentence breaks and at any `|`.
-2. It plans the pauses: 770 ms before the last sentence, 1,070 ms if that sentence is a question, and 500 ms at earlier breaks.
-3. Qwen3-TTS 0.6B Base renders six takes of each phrase. It copies film clips 07 and 04.
-4. The judge rejects a take with a missing letter, an extra sound, a high voice, a smooth voice, a rising ending, a long silence, a different speaker, a cut ending or the wrong pace. If fewer than two pass, it renders six more, up to 18.
-5. The best take keeps its speed, give or take 5%. The code adds small gaps after words and commas where the voice already dips.
-6. It joins the phrases, exports the MP3 and checks that file again. A failed line gets up to three more attempts, and the best one stays.
+1. The code writes numbers and titles as words. The line stays whole unless it has a `|`.
+2. Qwen3-TTS 0.6B Base renders six takes. It copies film clips 07 and 04.
+3. The judge rejects a take with a missing letter, an extra sound, a high voice, a smooth voice, a rising ending, a long silence, a different speaker, a cut ending or the wrong pace. If fewer than two pass, it renders six more, up to 18.
+4. In the best take, a pause between sentences grows to 700 ms if it is shorter. Nothing else in the sound changes. An ellipsis doesn't count as the end of a sentence.
+5. The code exports the MP3 and checks that file again. A failed line gets up to three more attempts, and the best one stays.
 
 [ADR 1](adr/0001-judge-takes-without-a-listener.md) explains the letter check.
 
@@ -16,7 +15,7 @@
 - **It has one good voice and two bad ones.** The good one is a growl with almost no clear pitch. One bad voice sits near 150 Hz and sounds sick. The other is smooth, sits near 107 Hz and sounds like ordinary TTS.
 - **It copies the clip it hears last.** The choice of reference decides how often it slips.
 - **More than half of all takes are unusable, even with the best reference.** The judge hides this.
-- **It ignores written directions.** `qwen-tts` drops the `instruct` text for 0.6B models. The 1.7B VoiceDesign model reads it but can't copy Doom, and it changed the speaker too much in our tests.
+- **It ignores written directions.** We passed five of them straight to the model, on two lines with six takes each. "Whisper" and "shout" came out within about 1 dB of no direction, and "very fast" changed the pace by 1%. The 1.7B VoiceDesign model reads it but can't copy Doom, and it changed the speaker too much in our tests.
 
 We tested ten references on three short new lines, then the best ones on four lines that had broken before. Each line had six takes.
 
@@ -37,7 +36,8 @@ Clip 04 alone never gave the smooth voice and sounded darkest and grittiest. It 
 
 ## Timing
 
-- Slowing every syllable sounds wrong. Natural words with gaps between them work better.
+- Leave a good take alone. Slowing it, adding gaps between words and joining separate phrases all sounded worse. The listener chose unedited whole lines in 5 of 6 blind pairs.
+- Sentences still need a pause between them, and the model often leaves too little.
 - Slowing the reference clip to 70% made the voice worse. It spent 90% of the time in the high voice, against 80% at normal speed.
 - The film pauses more. Its silences add up to 15 seconds over 12 lines, against 3 in version 4.
 - The film changes speed more, from 1.4 to 4.0 syllables per second. Ours stays between 2.6 and 3.9.

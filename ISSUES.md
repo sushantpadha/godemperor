@@ -1,66 +1,66 @@
 # Issues
 
-Start with the two surveys. They may replace the model or the steps that the later issues try to fix. Version 4 is current. [FEEDBACK.md](FEEDBACK.md) has the listener's words, and the measurements here only describe the sound.
+[PLAN.md](PLAN.md) has the order of work. It starts with issues 2 and 16, then 1 and 3 together. Issues 4 to 14 are faults of versions 2 to 4. Use them as test cases, and don't patch them one by one. [FEEDBACK.md](FEEDBACK.md) has the listener's words.
 
 | Issue | Concern | State |
 | --- | --- | --- |
-| [1](#1-survey-the-whole-pipeline) | Is this the right model and the right set of steps? | Open, do first |
-| [2](#2-survey-the-inference-setup) | Is there a faster, lighter way to run the model? | Open, do with 1 |
-| [3](#3-the-input-has-no-direction) | We send words and nothing about how to say them | Open, blocks 8 to 11 |
-| [4](#4-the-model-falls-into-a-generic-voice) | "Every empire" turned into ordinary TTS | Caught by the judge, needs a verdict |
+| [1](#1-survey-the-whole-pipeline) | Is this the right model and the right set of steps? | First pass done, step 3 of the plan |
+| [2](#2-survey-the-inference-setup) | Rendering is too slow to experiment with | Open, step 1 |
+| [3](#3-the-input-has-no-direction) | We send words and nothing about how to say them | Open, step 3, blocks 8 to 11 |
+| [4](#4-the-model-falls-into-a-generic-voice) | "Every empire" turned into ordinary TTS | Caught by the judge, not cured |
 | [5](#5-quality-is-uneven) | Some lines work and others fail strangely | Open |
 | [6](#6-a-word-can-drag) | "Deter" went on too long in film 01 | Better, not checked |
-| [7](#7-commas-get-one-fixed-pause) | Film 02 needs a longer wait after "done" | Partly fixed |
+| [7](#7-commas-get-no-planned-pause) | Film 02 needs a longer wait after "done" | Open |
 | [8](#8-pauses-ignore-the-drama) | Weak pauses in film 03 | Open |
 | [9](#9-no-contempt-in-the-melody) | The voice doesn't rise in contempt in film 03 | Open |
 | [10](#10-stolen-lives-is-not-thrown-away) | "Stolen lives" isn't faster and softer in film 03 | Open |
 | [11](#11-short-lines-are-too-light) | Film 05 doesn't weigh each word | Open |
 | [12](#12-the-tone-is-not-dark-or-gritty-enough) | Film 04 and 05 aren't dark or gritty enough | Open |
 | [13](#13-learn-from-the-listener) | Feedback becomes rules by hand | Open |
-| [14](#14-the-pace-limit-rejects-the-film) | Film 08 fails, and the original would too | Open |
+| [14](#14-the-pace-limit-rejects-the-film) | Film 08 fails, and the original would too | Fixed in 4.1 |
 | [15](#15-deployment) | Sharing, soundboard and bots | On hold |
+| [16](#16-we-dont-know-what-makes-the-film-sound-right) | We measure faults and not the qualities of the film voice | Open, step 2 |
+| [17](#17-the-code-isnt-ready-to-publish) | Rules, limits and one model are tangled together | Open, step 4 |
 
 ## 1. Survey the whole pipeline
 
-We built outward from the first model that ran, and added a rule for each fault someone heard. Step back and compare whole approaches before adding more rules.
+We built outward from the first model that ran and added a rule for each fault someone heard. More than half of all takes are still unusable.
 
-**Model.** More than half of all takes are unusable today. The candidates below come from memory, so check each model's page and license first.
+[The research notes](docs/research.md) cover a first pass over models, prompting and evaluation. Three things are left:
 
-- Qwen3-TTS 1.7B Base takes the same inputs, so it is the quickest test.
-- IndexTTS2 takes the speaker and the emotion from separate clips.
-- CosyVoice, Chatterbox, Fish Speech and Higgs Audio offer some control over delivery.
-- Voice conversion, such as Seed-VC or RVC, changes the voice of a performance. A person or another model could supply the acting.
-- Fine-tuning on the film clips. There is about a minute of them, so check how much each method needs.
+- Try the routes in [step 3 of the plan](PLAN.md#step-3-compare-ways-to-give-directions) on our lines and our GPU.
+- Look at voice converters for route D, such as Seed-VC and RVC, and at what fine-tuning needs. The 12 clips add up to 61 seconds.
+- Look at finishing steps: tone matching, grit, the mask effect, compression, room sound and cleaner reference clips.
 
-**Prompting.** Try written directions, emotion tags, a reference chosen by mood, several references, spelling and punctuation tricks, and context lines before the target line.
-
-**Steps.** Compare whole lines with separate phrases. Consider planning the delivery with a language model, editing pitch and length directly, and replacing the rules with one learned score.
-
-**After rendering.** Consider matching the film's tone with a filter, adding grit, the mask effect, compression, room sound, and cleaning the reference clips first.
-
-Test on film lines 01 to 05 and the lines in `examples/`, six takes each. Play them to the listener blind, at equal loudness. Done when we have a short comparison with sources, a listening page and one recommendation. Each new model should need only a small adapter.
+Done when one route wins the blind test in step 3, or we know why none did.
 
 ## 2. Survey the inference setup
 
-We run `qwen-tts` on PyTorch with SDPA attention and bfloat16, on a 6 GB RTX 4050. Six takes run as one batch, because eight ran out of memory. A hard line needs 18 takes or more, so speed limits how many we can choose from. Every command also loads the models again.
+We run `qwen-tts` on PyTorch with a 6 GB RTX 4050. Six takes run as one batch, because eight ran out of memory. A hard line needs 18 takes or more, and every command loads the models again.
 
-Measure first: load time, seconds per take, peak memory, and how the time splits between the model, the decoder and the judge. Then compare:
+Measure version 4 first: load time, seconds of audio per second of computing, peak memory, time per usable take, and how the time splits between the model, the decoder and the judge. Then try, in this order:
 
-- FlashAttention, `torch.compile`, a static cache and lower precision
-- other runtimes that support the chosen model, such as vLLM, SGLang, ONNX Runtime, TensorRT or a GGUF port
-- stopping a take early once it has clearly failed
-- keeping the models loaded between commands
-- a rented GPU for models that don't fit in 6 GB
+1. Keeping the models loaded between commands. Loading takes about 11 seconds.
+2. Fewer retries. A line that keeps failing can use 72 takes for each phrase.
+3. `faster-qwen3-tts`, if it can still render several takes at once. A batch of six took about 8 seconds for a four-second line.
+4. vLLM-Omni, lower precision or a rented GPU, if the first three aren't enough.
 
-Finish issue 1's model shortlist first, because support differs by model. Done when we have measured numbers for each option on the same lines, and the output still sounds the same.
+Done when we have numbers for each option on the same lines, and the output still sounds the same.
 
 ## 3. The input has no direction
 
-Every line comes out deadpan with a pause before the end. The listener asked for dialogue plus a description of the delivery.
+Every line comes out deadpan with a pause before the end. That suits a few lines and fails the rest.
 
-Accept something like "contempt, rising, then throw away 'stolen lives'". Turn it into a plan for each phrase: reference, pace, loudness, pause and melody. The judge then checks the take against that plan and not against fixed limits.
+A direction has to reach the basics first: speed up, slow down, stress a word, go soft, pause, let the pitch rise or fall, and go low with the voice kept in the mouth. Moods such as contempt are combinations of these.
 
-Changing only the reference isn't enough. It moved the tone in our test and barely moved the pace. [The test results](docs/learnings.md#the-model) have the numbers.
+1. Write a direction for each development line, from the film's feature card and the listener's description.
+2. Test each basic alone on one neutral line. Ask for "faster" and "slower", and check that the listener and the measurements both notice.
+3. Test full directions, starting with film line 03.
+4. Compare with the same line rendered without a direction, using the same seeds.
+
+The 0.6B model ignores written directions, even when we pass them past the library. Changing only the reference clip isn't enough either. It moved the tone in our test and barely moved the pace. [The test results](docs/learnings.md#the-model) have the numbers.
+
+Done when the listener can tell which direction a clip was given, and prefers it to the undirected one.
 
 ## 4. The model falls into a generic voice
 
@@ -74,7 +74,7 @@ Done when the listener accepts "Every empire" and nine other long lines.
 
 - The model switches voices between takes.
 - A take can pass every rule and still sound wrong.
-- Phrases are rendered separately, so the voice can change between them.
+- Phrases are rendered separately, so the voice can change between them. Fixed in version 4.1, which keeps lines whole. The listener preferred that in 5 of 6 blind pairs.
 
 Next: compare neighboring phrases for pitch and tone, and score takes by distance from the film clips. Done when the listener accepts nine of ten new lines on the first try.
 
@@ -84,11 +84,11 @@ Next: compare neighboring phrases for pitch and tone, and score takes by distanc
 
 Next: reject a take if a word lasts much longer than its syllables call for. Done when `movie/01/v2.mp3` fails and the film clip passes.
 
-## 7. Commas get one fixed pause
+## 7. Commas get no planned pause
 
-The film waits 1.21 s after "done" in line 02. Version 4 waits 0.31 s, because every comma gets at least 0.3 s and no more.
+The film waits 1.21 s after "done" in line 02. Version 4.1 leaves commas to the model and only makes sure that sentences are 700 ms apart.
 
-Next: wait longer at a comma between two clauses than at one in a list. Done when line 02 waits about a second and "Heroes, Avengers, Fantastic Four" keeps its short pauses.
+Next: let a direction ask for a longer wait at a comma between two clauses. "Heroes, Avengers, Fantastic Four" should keep its short pauses. Depends on issue 3.
 
 ## 8. Pauses ignore the drama
 
@@ -131,8 +131,30 @@ Next: ask for a verdict on two takes of the same line and store the answers. The
 
 ## 14. The pace limit rejects the film
 
-"You shall all kneel before doom" fails at 2.6 syllables per second, because the limit for a phrase that long is 3.1. The film runs at 2.3. Loosen the limit for slow lines or replace it as part of issue 3.
+"You shall all kneel before doom" and "Doom is smiling" failed in version 4 for being slow, and the film's own reading would have failed too. Version 4.1 accepts anything from half to 1.25 times the target pace. Issue 3 should replace the shared target.
 
 ## 15. Deployment
 
 On hold until the audio is good enough. Making clips by hand with `pipeline.py` covers it for now. The old soundboard, Wi-Fi room, Discord bot and phone page never reached the repository.
+
+## 16. We don't know what makes the film sound right
+
+The judge only knows faults. It can say a take has the wrong pitch, and nothing about whether it sounds like a performance.
+
+Build a feature card for each clip, for the whole line and for each word. [The research notes](docs/research.md#knobs-and-dials) list what to measure. Add the listener's description, because some qualities have no reliable number yet.
+
+- For film lines, line up our words with the film's and compare the curves.
+- For new lines, compare with the spread across the film clips.
+- Plot waveform, pitch and loudness together, so a person can see where two readings differ.
+
+Then test each feature against faults people already heard: "deter" too long in 01, no pause in 02, "stolen lives" not softer in 03, weak growl and tone in 04 and 05, and the smooth voice in "Every empire". Twelve clips is a small sample, so more clean film dialogue would help.
+
+Done when we have a short list of features that agree with the listener, and a list of the ones we dropped.
+
+## 17. The code isn't ready to publish
+
+`pipeline.py` mixes planning, the model, editing, scoring and the command line. Every line gets the same limits from `voice.json`.
+
+Wait until step 3 picks a route. Then split it into a direction, a plan, a voice model behind one interface, an edit step and an evaluation that also runs alone. Add pinned dependencies, a saved record for each experiment, a license for our code, and notes on the model licenses and on cloning a real person's voice.
+
+Done when a new model needs one small adapter and a clean checkout can repeat the published numbers.

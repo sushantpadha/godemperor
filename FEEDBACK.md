@@ -2,12 +2,35 @@
 
 The listener decides what is good. The judge only filters out known faults. Add a row after each listening session, in the listener's own words, then turn new problems into entries in [ISSUES.md](ISSUES.md).
 
-## Version 4, waiting for a verdict
+## Version 4.1, waiting for a verdict
 
-Listen in `examples/` and `movie/`. Start with `examples/every-empire-begins-with-a-man/v4.mp3`, because it is still the weakest.
+It keeps each line whole and makes sure sentences are at least 700 ms apart.
 
-| Clip | Verdict | What to keep or change |
+| Clip | What the listener heard | What changes |
 | --- | --- | --- |
+
+## Blind test: version 4 against unedited whole lines
+
+The listener picked the whole line in 5 of 6 pairs. "All the chosen ones are good btw, please add them to running examples, I love it." Each one is saved as `favorite.mp3` in its folder.
+
+| Clip | Pick | Note |
+| --- | --- | --- |
+| Film 01 | Version 4 | |
+| Film 03 | Whole line | |
+| Latveria | Whole line | "Inter-sentence gaps which are needed are lacking" |
+| Dr. Banner | Whole line | |
+| Doom will remember... this | Whole line | It has no pause at the ellipsis |
+| Every empire | Whole line | "Great" |
+
+## Version 4
+
+| Clip | What the listener heard | What changes |
+| --- | --- | --- |
+| All | The entire pipeline feels very janky, version 4 most of all | Stop adding rules. Follow [the plan](PLAN.md) to version 5. |
+| All | We feed in the dialogue with no guidance on how to deliver it. Deadpan with an optional sarcastic pause is only enough in certain cases. | Directions are the main experiment. See issue 3. |
+| All | Speeding up, emphasizing more and going low, speaking in the mouth, are basics it should manage | Each one becomes part of a direction and gets tested. See issue 3. |
+| All | Compare against the qualities of the film recordings as well as the waveform | See issue 16. |
+| All | Slow inference slows down our iteration | First step of the plan. See issue 2. |
 
 ## Version 3
 
