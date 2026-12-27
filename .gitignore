@@ -6,7 +6,7 @@ movie/source/
 movie/*/*
 !movie/*/line.txt
 examples/
-temp/
+temp
 tests/recordings/
 docs/report.html
 HANDOFF.md

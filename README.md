@@ -11,9 +11,22 @@ Edit draft requirements before approving them. Clear a rule to retire it or ente
 ```sh
 .venv/bin/python pipeline.py "Bring me the red controller."
 .venv/bin/python pipeline.py --movie 05 --takes 6
+.venv/bin/python pipeline.py --temp "Just trying this."
 ```
 
-This is the current v5 recipe, and no take from it is approved yet. New lines go to `examples/`, film lines to `private/runs/`. Film lines 01, 03, 04 and 05 use their hand-tuned timing in the paced copy.
+This is the current v5 recipe, and no take from it is approved yet. New lines go to `examples/`, film lines to `private/runs/`. `--temp` writes to `temp/`, which v4.1 shares. Film lines 01, 03, 04 and 05 use their hand-tuned timing in the paced copy.
+
+## Keep the model loaded
+
+Loading takes about 8 seconds. To pay that once, load a version, render through it and unload it:
+
+```sh
+python3 worker.py load v5           # or v4.1
+python3 worker.py run v5 --temp "Just trying this."
+python3 worker.py unload all
+```
+
+`run` passes its arguments to that version's `pipeline.py`. Each loaded version holds its own copy of the model on the GPU, so load one at a time on 6 GB.
 
 ## Setup on this machine
 

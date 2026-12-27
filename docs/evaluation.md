@@ -4,7 +4,7 @@ Use the Listening Room for all six phases. Keep the main checkout independent of
 
 ## Preserve the starting point
 
-Before replacing 4.1, create an independently restorable local archive. Include Git history, ignored files, recordings, reports and their builders, experiments and dependencies. Verify a restore without access to the original checkout. Keep the legacy worktree for testing. A worktree shares Git history and cannot serve as the archive.
+Version 4.1 is kept for testing in `../v4.1`, a git worktree of this repository. A worktree shares Git history, so it is no backup. No independent archive exists. Back up both folders and `../temp` before a change that could lose recordings.
 
 ## Build the viewer before experiments
 

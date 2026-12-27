@@ -3,9 +3,10 @@
     .venv/bin/python pipeline.py "Bring me the red controller."
     .venv/bin/python pipeline.py --movie 05 --takes 6
     .venv/bin/python pipeline.py --movie all
+    .venv/bin/python pipeline.py --temp "Just trying this."
 
-New lines go to examples/<line>/, film lines to private/runs/<run>/<number>/.
-The Listening Room indexes both. Takes are numbered best first by the word check,
+New lines go to examples/<line>/, film lines to private/runs/<run>/<number>/,
+and --temp sends either to temp/, which v4.1 shares. The Listening Room indexes all three. Takes are numbered best first by the word check,
 which says nothing about character.
 """
 
@@ -44,6 +45,18 @@ def breaks(text):
     return [(i, gap) for i, gap in found if i < count]
 
 
+def line_folder(base, text):
+    """Name the folder as v4.1 does, so both versions of a line sit side by side."""
+    words = re.findall(r"[a-z0-9]+", text.lower().replace("'", ""))
+    name, n = "-".join(words[:6]) or "line", 1
+    while True:
+        path = base / (name if n == 1 else f"{name}-{n}")
+        saved = path / "line.txt"
+        if not saved.exists() or spoken(saved.read_text()) == spoken(text):
+            return path
+        n += 1
+
+
 def save(path, audio, heard):
     audio = audio * (0.92 / max(abs(audio).max(), 1e-9))
     sf.write(path, audio, RATE, subtype="PCM_24")
@@ -54,6 +67,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("lines", nargs="*")
     parser.add_argument("--movie", help="film line number, or all")
+    parser.add_argument("--temp", action="store_true", help="write to temp/")
     parser.add_argument("--takes", type=int, default=3)
     parser.add_argument("--seed", type=int, default=101)
     args = parser.parse_args()
@@ -70,11 +84,11 @@ def main():
         )
         for n in numbers:
             text = (ROOT / "movie" / n / "line.txt").read_text().strip()
-            jobs.append((n, text, run / n))
+            jobs.append((n, text, ROOT / "temp" / n if args.temp else run / n))
     else:
         for text in args.lines:
-            slug = "-".join(w.lower() for w in spoken(text))[:40].strip("-")
-            jobs.append((None, text, ROOT / "examples" / slug))
+            base = ROOT / ("temp" if args.temp else "examples")
+            jobs.append((None, text, line_folder(base, text)))
     for _, text, _folder in jobs:
         if not spoken(text):  # spoken() also rejects digits, before the slow load
             parser.error(f"no words in {text!r}")
@@ -105,7 +119,8 @@ def main():
         takes.sort(key=lambda t: t[0]["error"])
 
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "line.txt").write_text(text + "\n")
+        if not (folder / "line.txt").exists():
+            (folder / "line.txt").write_text(text + "\n")
         start = len(list(folder.glob("v5-*[0-9].wav"))) + 1
         for i, (heard, audio) in enumerate(takes, start):
             heard.update(model=MODEL, refs=refs, seed=args.seed)
