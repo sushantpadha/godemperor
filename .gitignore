@@ -10,3 +10,11 @@ temp/
 tests/recordings/
 docs/report.html
 HANDOFF.md
+
+private/
+.agents/memory/local/
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.ogg

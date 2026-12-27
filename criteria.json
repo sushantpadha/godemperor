@@ -1,0 +1,14 @@
+{
+  "Basics": [
+    ["","Naturalness · The rhythm sounds spoken and the voice stays continuous across pauses and emphasis."],
+    ["","Technical integrity · All words are clear, complete and in order, with no repeats, stray sounds, clipping or glitches."]
+  ],
+  "Character": [["","The voice keeps its low, dark resonance."],["","The rough edge stays audible without turning into a smooth narrator."],["","Match Doom's cadence: a slow, heavy, and measured speaking rhythm"],["","The overarching style of talking: deep, regal, and slightly formal that make his lines sound final and hard to argue with."]],
+  "Film Line Reproduction": [
+    ["01","Ease through the first two words."],["01","Wait about 0.9 seconds after coming."],["01","Separate the second something from we."],["01","Move briskly through may not be able to."],["01","Keep the final phrase low without climbing."],["01","Make the R in deter clear without dragging the vowel."],
+    ["02","Pause after done before continuing the thought."],
+    ["03","Open with audible contempt."],["03","Let the pitch rise into lived."],["03","Pause after you."],["03","Wait longer after lived."],["03","Say stolen lives faster."],["03","Say stolen lives more softly."],["03","Leave a beat after lives."],
+    ["04","Keep the dark grit on Hell."],["05","Give each word weight."],["05","Let Doom land without rushing it."],["06","Keep the short invitation controlled through started."],["07","Keep the list moving with short separations."],["08","Give kneel time to land."],
+    ["09","Let consequences carry the final weight."],["10","Make awaken a distinct command."],["11","Land firmly on mine."],["12","Separate the address from the threat."]
+  ]
+}

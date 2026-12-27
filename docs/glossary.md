@@ -17,7 +17,7 @@ The planned silence between two phrases.
 _Avoid_: gap, hold
 
 **Take**:
-One recorded attempt at a phrase.
+One recorded attempt at a line or phrase.
 _Avoid_: sample, candidate
 
 **Reference**:
@@ -36,10 +36,10 @@ Syllables per second, with silences left out.
 _Avoid_: speed, tempo
 
 **Judge**:
-The automatic listener that accepts or rejects a recording.
+The automatic evaluator that screens a **Take** for faults.
 
 **Fault**:
-A specific reason the judge rejects a recording.
+A specific defect the **Judge** flags in a **Take**.
 
 **Excused letter**:
 A letter most takes appear to miss, which we blame on the judge and not the voice.
@@ -51,3 +51,24 @@ _Avoid_: generic voice
 
 **Listener**:
 The person who decides whether a recording is good.
+
+**Target**:
+The intended sound and delivery of a **Line**, including the **Listener**'s corrections.
+
+**Requirement**:
+One audible property a **Take** must have to meet its **Target**.
+
+**Grade**:
+The verdict on one **Requirement** for one **Take**.
+
+**Rating**:
+The **Listener**'s score for Doom likeness or personal satisfaction.
+
+**Stylistic default**:
+A usual delivery choice that an explicit direction can override.
+
+**Observation**:
+What the **Listener** heard, in their own words.
+
+**Hypothesis**:
+A possible explanation for an **Observation**.

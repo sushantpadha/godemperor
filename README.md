@@ -1,64 +1,39 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
-
 # godemperor
 
-Type a line and get a recording in the voice of the film's Doctor Doom. Everything runs on one laptop with a 6 GB NVIDIA GPU.
+Run `python3 room.py` and open [Listening Room](http://127.0.0.1:8765) on this computer. The desktop viewer uses Python's standard library. Recordings stay local.
 
-## What Doom sounds like
+Drag lines into priority order. Select a recording to play it. On film 01 or 03, compare deadpan and threatening takes with the same number. Compare hides the two labels while you vote. Use the star to save a copy for yourself.
 
-Listen to [Doctor Doom Isolated Dialogue](https://www.youtube.com/watch?v=2pLcgvrzRrQ) on YouTube. This is the sound we're after, and we'll add more references here.
+Edit draft requirements before approving them. Clear a rule to retire it or enter multiple lines to split it. Drag over the waveform to loop a phrase or attach a note. Space toggles playback. Use the arrow keys to seek.
 
 ## Make a line
 
 ```sh
 .venv/bin/python pipeline.py "Bring me the red controller."
+.venv/bin/python pipeline.py --movie 05 --takes 6
 ```
 
-The recording lands in `examples/bring-me-the-red-controller/v4.1.mp3`. The JSON beside it lists the settings, measurements and faults. Run the command again for another take, saved as `v4.1-2.mp3`. Nothing gets overwritten.
+This is the current v5 recipe, and no take from it is approved yet. New lines go to `examples/`, film lines to `private/runs/`. Film lines 01, 03, 04 and 05 use their hand-tuned timing in the paced copy.
 
-| Option | What it does |
-| --- | --- |
-| `"First line." "Second line."` | Renders several lines and loads the models once |
-| `"You may leave \| through the window."` | Splits the line there and pauses |
-| `--movie 05` or `--movie all` | Renders film lines, to compare with the original |
-| `--temp "Any line."` | Writes to `temp/`, which you can empty at any time |
+## Setup on this machine
 
-The script prints `ok` or `FAIL` for each line and exits with code 1 if any line fails. `ok` means no known fault. It doesn't mean the clip sounds good, so listen to it.
+v4.1 sits beside this folder in `../v4.1`. Both use `../.venv`, which borrows torch from the `aiml` venv. Models are in `/mnt/data/models/`.
 
-## Set up
+`experiments/bench.py` measured these speeds on an RTX 4050 6 GB, in seconds of audio per second:
 
-You need an NVIDIA driver, FFmpeg and uv.
+| Model | SDPA, one take | faster-qwen3-tts, one take | SDPA, six takes |
+| --- | --- | --- | --- |
+| 0.6B Base | 0.94 | 2.04 | 3.86 |
+| 1.7B VoiceDesign | 0.83 | 1.64 | not measured |
 
-```sh
-uv venv --python 3.12
-uv pip install --torch-backend auto -r requirements.txt
-```
+Render takes in batches where you can, and use `faster-qwen3-tts` for single takes. Loading takes 7 to 15 seconds.
 
-The models download on first use. The judge uses `facebook/wav2vec2-base-960h`. Set `JUDGE_MODEL` to use a local copy.
+## Local data
 
-The repository has no audio. To make the voice, add your own clips as `movie/01/film.wav` to `movie/09/film.wav`. Each `line.txt` has the words that go with its clip. `voice.json` says which clips to use.
+The viewer indexes audio under `movie/`, `examples/`, `temp/`, `tests/recordings/` and `private/runs/<experiment>/<film number>/`. Refresh after adding recordings. A sibling `line.txt` supplies the transcript. Keep file paths stable because recording IDs include the path and audio bytes.
 
-## Where things are
+Back up `private/` along with the original audio. The SQLite database holds review revisions. Export saves the current catalog and grades as JSON. The [history index](http://127.0.0.1:8765/history) lists revision numbers. Open `/history/NUMBER` for older grades against the current catalog.
 
-| Path | What it holds |
-| --- | --- |
-| `pipeline.py`, `judge.py`, `voice.json` | The pipeline, the checks and the settings |
-| `movie/NN/` | A film clip, its words and our attempt from each version |
-| `examples/` | New lines with no original to copy, for learning from feedback. `favorite.mp3` is a take the listener loved |
-| `temp/` | Scratch space |
-| [FEEDBACK.md](FEEDBACK.md) | What the listener said about each version |
-| [PLAN.md](PLAN.md) | The steps to version 5 |
-| [ISSUES.md](ISSUES.md) | Each problem in detail |
-| [docs/research.md](docs/research.md) | Models, voice features and ways to evaluate them, with sources |
-| [docs/learnings.md](docs/learnings.md) | How it works and what we found out |
-| [docs/glossary.md](docs/glossary.md) | Terms |
+## Experiments
 
-Git ignores all audio and everything in `examples/` and `temp/`.
-
-## Change the pipeline
-
-Raise `VERSION` in `pipeline.py` when a change affects the sound, so the new recordings sit beside the old ones. Then run the tests, which take about 20 seconds. Tests that need local recordings are skipped without them.
-
-```sh
-.venv/bin/python -m unittest
-```
+The research scripts use the local ML environment. Run `.venv/bin/python experiments/calibrate.py .` for the pitch check. Run `.venv/bin/python experiments/actor.py` for a new set of 12 VoiceDesign readings on the GPU. This tests acting directions before voice conversion. See the [evaluation workflow](docs/evaluation.md) for acceptance criteria and [legacy feedback](docs/legacy/FEEDBACK.md) for earlier listening notes.

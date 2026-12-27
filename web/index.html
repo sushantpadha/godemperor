@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Listening Room</title>
+    <link rel="stylesheet" href="/web/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">GODEMPEROR</p>
+        <h1>Listening Room</h1>
+      </div>
+      <div class="top-actions">
+        <span id="saveStatus" class="save-status">Connecting…</span
+        ><button id="queueBtn" class="ghost">
+          Queue + <b id="queueCount">0</b></button
+        ><button id="next">Next</button><button id="pair">Compare</button
+        ><a href="/api" download="reviews.json" style="color: white">Export</a>
+      </div>
+    </header>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="side-head"><h2>Priority · drag rows</h2></div>
+        <table>
+          <tbody id="lineList"></tbody>
+        </table>
+      </aside>
+      <section class="workspace">
+        <div id="empty" class="empty">Select a line to begin listening.</div>
+        <div id="detail" hidden>
+          <div class="crumb">
+            LINE <span id="lineIndex"></span> <span class="dot">•</span>
+            <span id="lineId"></span>
+          </div>
+          <div class="line-title">
+            <textarea
+              readonly
+              id="lineText"
+              rows="2"
+              aria-label="Line text"
+            ></textarea
+            ><button
+              id="favorite"
+              class="favorite"
+              title="Favorite selected take"
+            >
+              ☆
+            </button>
+          </div>
+          <div class="player-card">
+            <div class="player-main">
+              <button id="play" class="play">▶</button>
+              <div>
+                <div id="takeLabel" class="take-label">No take selected</div>
+                <div id="takeMeta" class="muted">Choose a recording below</div>
+              </div>
+            </div>
+            <audio id="audio" controls preload="metadata"></audio>
+            <div class="player-tools">
+              <button id="annotate" class="chip">Add annotation</button
+              ><span id="annotationHint" class="muted"
+                >Select a range on the timeline</span
+              >
+            </div>
+          </div>
+          <div id="pairControls"></div>
+          <div class="takes-wrap">
+            <div class="section-head">
+              <h2>Recordings</h2>
+              <button id="showHistory" class="text-btn">Show history</button>
+            </div>
+            <div id="takes" class="takes"></div>
+          </div>
+          <div class="review-grid">
+            <section class="panel">
+              <div class="section-head">
+                <h2>Listener review</h2>
+                <span id="approval" class="pill">Incomplete</span>
+              </div>
+              <div class="ratings">
+                <label
+                  >Likeness <span id="likeValue">—</span
+                  ><input
+                    id="likeness"
+                    type="range"
+                    min="1"
+                    max="5"
+                    value="3" /></label
+                ><label
+                  >Satisfaction <span id="satValue">—</span
+                  ><input
+                    id="satisfaction"
+                    type="range"
+                    min="1"
+                    max="5"
+                    value="3"
+                /></label>
+              </div>
+              <label class="notes-label"
+                >Notes<textarea
+                  id="notes"
+                  rows="4"
+                  placeholder="What did you hear?"
+                ></textarea></label
+              ><label class="reject"
+                ><input id="rejected" type="checkbox" /> Reject this take</label
+              >
+              <div id="annotations"></div>
+              <div id="past"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <h2>Requirements</h2>
+              </div>
+              <div id="requirements"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="/tools.js"></script>
+    <script src="/web/app.js"></script>
+  </body>
+</html>
