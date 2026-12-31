@@ -1,12 +1,16 @@
 # godemperor
 
-Run `python3 room.py` and open [Listening Room](http://127.0.0.1:8765) on this computer. The desktop viewer uses Python's standard library. Recordings stay local.
+I use this to make and compare takes of a film villain's lines. [Read the evaluation workflow](docs/evaluation.md) for how I judge a take.
+
+Run `python3 room.py` and open [Listening Room](http://127.0.0.1:8765) on this computer. The desktop viewer uses Python's standard library. It starts empty until you add local recordings.
 
 Drag lines into priority order. Select a recording to play it. On film 01 or 03, compare deadpan and threatening takes with the same number. Compare hides the two labels while you vote. Use the star to save a copy for yourself.
 
 Edit draft requirements before approving them. Clear a rule to retire it or enter multiple lines to split it. Drag over the waveform to loop a phrase or attach a note. Space toggles playback. Use the arrow keys to seek.
 
 ## Make a line
+
+Rendering needs the CUDA environment, cached models and reference WAVs described below.
 
 ```sh
 .venv/bin/python pipeline.py "Bring me the red controller."
