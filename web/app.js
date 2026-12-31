@@ -443,8 +443,10 @@ fetch("/api")
       .map((id) => lines.find((l) => l.id === id))
       .find(Boolean);
     if (l) select(l);
+    else $("#empty").textContent = "Add a WAV to examples/demo/ and reload to begin listening.";
   })
   .catch((e) => {
     $("#saveStatus").textContent = "Unable to load library";
+    $("#empty").textContent = "Reload to try again.";
     console.error(e);
   });

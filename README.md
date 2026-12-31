@@ -2,9 +2,9 @@
 
 I use this to make and compare takes of a film villain's lines. [Read the evaluation workflow](docs/evaluation.md) for how I judge a take.
 
-Run `python3 room.py` and open [Listening Room](http://127.0.0.1:8765) on this computer. The desktop viewer uses Python's standard library. It starts empty until you add local recordings.
+Run `python3 room.py` and open [Listening Room](http://127.0.0.1:8765) on this computer. The desktop viewer uses Python's standard library. To try it, put a WAV you can use at `examples/demo/take-01.wav` and reload the page. Add `examples/demo/line.txt` if you want a transcript. The viewer also reads MP3, FLAC, M4A and Ogg files.
 
-Drag lines into priority order. Select a recording to play it. On film 01 or 03, compare deadpan and threatening takes with the same number. Compare hides the two labels while you vote. Use the star to save a copy for yourself.
+Drag lines into priority order. Select a recording to play it. Compare hides the two labels while you vote. With my local film recordings, I compare deadpan and threatening takes with the same number on lines 01 and 03. Use the star to save a copy for yourself.
 
 Edit draft requirements before approving them. Clear a rule to retire it or enter multiple lines to split it. Drag over the waveform to loop a phrase or attach a note. Space toggles playback. Use the arrow keys to seek.
 
