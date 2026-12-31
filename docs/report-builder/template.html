@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How the Doom voice works</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#111;font:17px/1.6 Helvetica,Arial,sans-serif}
+main,header>div{max-width:1120px;margin:auto;padding:0 20px}
+header{background:#483e8c;color:#fff;padding:52px 0 44px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.08;margin:0 0 18px;max-width:22ch}
+header p{font-size:19px;max-width:62ch;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:26px}
+nav a{color:#fff;padding:6px 0}
+h2{font-size:30px;line-height:1.2;margin:64px 0 12px}
+main>p,main>ol,main>ul{max-width:70ch}
+li{margin:8px 0}
+figure{margin:30px 0}
+.wide{overflow-x:auto}
+svg{display:block;width:100%;height:auto;font-family:Helvetica,Arial,sans-serif}
+figcaption{font-size:15px;color:#333;max-width:76ch;margin-top:12px}
+table{border-collapse:collapse;width:100%;border-top:2px solid #000;border-bottom:2px solid #000;margin:24px 0;font-size:15px}
+th,td{text-align:left;padding:10px 14px 10px 0;vertical-align:top;font-weight:400}
+thead th{border-bottom:1px solid #000;font-weight:700}
+tbody th{font-weight:700}
+small{display:block;font-weight:400;font-size:14px;color:#444}
+.models{min-width:720px}
+.listen td,.listen th{vertical-align:middle}
+.listen audio{display:block;width:100%;min-width:190px;height:40px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:760px}
+.pair audio{display:block;width:100%;margin-top:6px}
+code{font-size:.9em}
+pre{background:#f2f2f2;padding:16px;overflow-x:auto;font-size:15px}
+a{color:#1b5fa8}
+footer{height:70px}
+@media(max-width:640px){.listen thead{display:none}.listen tr{display:block;padding:12px 0}.listen th,.listen td{display:block;padding:4px 0}.listen td::before{content:attr(data-side)}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>How a typed line becomes a Doom clip</h1>
+<p>You type a line. One model performs it at least six times, a second model checks every letter, and ordinary code picks the best take. This is version 4.1, from December 26, 2026.</p>
+<nav><a href="#listen">Listen</a><a href="#pipeline">Pipeline</a><a href="#models">Models</a><a href="#takes">Picking a take</a><a href="#judge">The judge</a><a href="#whole">Whole lines</a><a href="#film">Against the film</a><a href="#directions">Directions</a><a href="#limits">Limits</a></nav>
+</div></header>
+<main>
+
+<h2 id="listen">Listen first</h2>
+<p>These are new lines, so there is no original to copy.</p>
+<table class="listen"><thead><tr><th>Line</th><th>Version 4.1</th></tr></thead><tbody>[[LISTEN]]</tbody></table>
+<p>For the real voice, listen to <a href="https://www.youtube.com/watch?v=2pLcgvrzRrQ">Doctor Doom Isolated Dialogue</a> on YouTube.</p>
+
+<h2 id="pipeline">The pipeline</h2>
+[[PIPELINE]]
+<ol>
+<li><b>Prepare.</b> The code writes numbers and titles as words. The line stays whole.</li>
+<li><b>Voice.</b> Qwen3-TTS records six takes. They differ because the model picks its sounds with some randomness.</li>
+<li><b>Judge the takes.</b> A take is out if it has an unclear word, an extra sound, a high or smooth voice, a rising ending, a long silence, a different speaker, a cut ending or the wrong pace.</li>
+<li><b>Pauses.</b> A pause between sentences grows to 700 ms if it is shorter. Nothing else in the sound changes.</li>
+<li><b>Judge the MP3.</b> The finished file gets checked again.</li>
+</ol>
+
+<h2 id="models">The models</h2>
+<p>Two models do the work, and both run on your RTX 4050. We split the job because a voice model can't tell you when it slurred a word.</p>
+<div class="wide"><table class="models">
+<thead><tr><th>Model</th><th>Job</th><th>Size</th><th>Why this one</th></tr></thead>
+<tbody>
+<tr><th scope="row">Qwen3-TTS 0.6B Base</th><td>Performs the line in the voice of the film clips</td><td>915 million weights, plus 171 million for turning sound into codes and back</td><td>It fits in 6 GB of GPU memory, and it made the A1 take you picked.</td></tr>
+<tr><th scope="row">Its speaker encoder</th><td>Turns a take into 1,024 numbers that we compare with the film clips</td><td>Part of Qwen3-TTS</td><td>It's already loaded, so the speaker check needs no extra model.</td></tr>
+<tr><th scope="row">wav2vec2 base 960h</th><td>Reports the letters it hears, every 20 ms</td><td>94 million weights</td><td>It has no language model, so it can't guess a slurred word from the rest of the sentence.</td></tr>
+</tbody></table></div>
+<p>Pitch comes from pYIN, which is an algorithm and not a trained model.</p>
+[[VOICE]]
+
+<h2 id="takes">How a take wins</h2>
+<p>The model has one good voice and two bad ones. The good one is Doom's growl, which has almost no clear pitch. One bad voice sits near 150 Hz and sounds sick or out of control. The other is low and smooth, like ordinary text-to-speech. A take fails if it has a clear pitch more than 45% of the time, or too little treble. The film clips stay between 0 and 30%.</p>
+[[CONTEST]]
+<p>Only one of these six passed, so the pipeline recorded more before choosing. The lowest score wins. A fault adds a full point, and the rest comes from pace, pitch, growl, speaker match and letters. If fewer than two of the six pass, the model records six more, up to 18.</p>
+
+<h2 id="judge">How the judge hears a word</h2>
+<p>The judge lines up the letters it should hear with the sound, then scores each letter against its best rival. Our first version averaged the scores over a word and let "terror" pass for "error". Figure 4 shows why it now looks at the worst letter.</p>
+[[LETTERS]]
+<p>We tested the letter check on recordings where we knew the answer. It caught all ten wrong words we planted, and it flagged 2 of 452 words in ordinary renders. A letter fails below -3. We used -5 until one clip said "three games to go" for "three games ago" and scored -3.4. When most takes seem to miss the same letter, we blame the judge and excuse that letter, because names can confuse it.</p>
+
+<h2>Which film clip to copy</h2>
+<p>The model copies whatever it heard last, so the reference decides how often it slips. We gave ten references the same lines, with six takes of each.</p>
+[[REFERENCES]]
+<p>Clip 07 followed by 04 was the only one with a good take of every line. It still fails more than half the time, so the judge does a lot of the work.</p>
+
+<h2 id="whole">Why lines stay whole</h2>
+<p>Version 4 cut a line into phrases, recorded them separately, added small gaps between words and joined everything. The listener called it very janky. So we made the same six lines with no edits at all and played both without saying which was which. The whole line won five of six.</p>
+<table class="listen"><thead><tr><th>Line</th><th>Whole line</th><th>Version 4</th></tr></thead><tbody>[[BLIND]]</tbody></table>
+<p>The unedited lines had one problem: sentences ran too close together. Version 4.1 keeps the line whole and fixes only that. Six lines and one listener is a small test, but it settled this choice for now.</p>
+
+<h2 id="film">Our lines against the film</h2>
+<p>We typed the words of all 12 film clips into version 4.1. [[PASSED]] of 12 passed the judge. Clips 04 and 07 are also the reference, so the model had already heard those two.</p>
+[[FILMFIG]]
+<table class="listen"><thead><tr><th>Line</th><th>Film</th><th>Version 4.1</th></tr></thead><tbody>[[FILMLISTEN]]</tbody></table>
+<ul>
+<li><b>The film pauses far more.</b> Its silences add up to [[FSIL]] seconds. Ours add up to about [[OSIL]]. Without added gaps, version 4.1 pauses even less than version 4 did. In line 02 the film waits 1.2 seconds after "done", and ours doesn't stop.</li>
+<li><b>The film changes speed more.</b> It runs from [[FLOW]] to [[FHIGH]] syllables per second, and ours from [[OLOW]] to [[OHIGH]].</li>
+<li><b>Passing isn't the same as sounding right.</b> Line 01 shows why.</li>
+</ul>
+<h2>Line 01 up close</h2>
+<p>This clip passed every check, and the listener still said it's not so good. Their notes compare it with the real clip.</p>
+[[LINEONE]]
+<div class="wide"><table class="models"><thead><tr><th>What the listener asked for</th><th>Film</th><th>Version 4.1</th></tr></thead><tbody>
+<tr><td>Start a tiny bit slower</td><td>4.5 syllables per second</td><td>4.7</td></tr>
+<tr><td>Make the pause 1.3 times as long, about 0.9 s</td><td>2.34 s</td><td>0.70 s</td></tr>
+<tr><td>Leave a gap after the second "something"</td><td>0.36 s long, then a 0.08 s gap</td><td>0.46 s long, then a 0.06 s gap</td></tr>
+<tr><td>Speed up a tiny bit around "may not be able to deter"</td><td>4.3 syllables per second</td><td>4.8</td></tr>
+<tr><td>Stress the R in "deter", and don't let the tone go high</td><td>0.56 s, near 80 Hz</td><td>0.52 s, near 101 Hz</td></tr>
+</tbody></table></div>
+<p>Three notes match the measurements: the start, the pause and the high tone. Two don't. We already say "may not be able to deter" faster than the film, and the film's gap is short too. Our drawn-out "something" may be what makes the phrase feel slow. We'll try both and let the listener choose.</p>
+
+<h2 id="directions">The model ignores directions</h2>
+<p>We send the words and nothing about how to say them. So every line comes out deadpan, which suits some lines and fails the rest. The obvious fix is to describe the delivery. We tried that on two lines, and the model didn't listen.</p>
+[[DIRECTION]]
+<p>Version 5 needs another way in. We'll compare four: a larger Qwen model, a model called IndexTTS 2.5 that takes the voice and the emotion separately, editing single words after recording, and having a person act the line before a converter gives it Doom's voice. Line 01 goes first, because we know exactly what it needs.</p>
+<p>Before that, we'll measure what makes the film sound right: timing, melody, emphasis, softness, growl and tone. A measurement only counts once it agrees with the listener.</p>
+
+<h2>Make your own</h2>
+<pre>.venv/bin/python pipeline.py "Latveria does not negotiate. You have 12 minutes."</pre>
+<p>The recording lands in its own folder under <code>examples/</code>, named by version. If every attempt has a fault, you get the best one and a note about what's wrong.</p>
+
+<h2 id="limits">What it can't tell you</h2>
+<ul>
+<li>The judge can't hear whether a joke lands, which word is stressed or whether a reading sounds bored. Only a listener can.</li>
+<li>It checks how high the pitch is and not where it's going, so the jump in line 01 got through.</li>
+<li>A growl has no clear pitch, so the pitch checks see only part of each clip.</li>
+<li>The speaker check catches a big change of voice, not a subtle one. It scored both bad voices as a good match.</li>
+<li>The limits come from 12 film clips and one listener's notes. That's a small sample.</li>
+<li>Film clips have music, noise and a mask effect in them, which can throw off the measurements.</li>
+</ul>
+<footer></footer>
+</main>
+<script>
+// Phone browsers can refuse embedded audio, so hand each player a real file. Without scripts the embedded copy still works.
+const players=[...document.querySelectorAll('audio')];
+players.forEach(player=>{
+  const bytes=Uint8Array.from(atob(player.src.split(',')[1]),c=>c.charCodeAt(0));
+  player.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+  player.addEventListener('play',()=>players.forEach(other=>{if(other!==player)other.pause()}));
+});
+</script>
+</body>
+</html>

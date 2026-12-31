@@ -10,3 +10,7 @@ temp/
 tests/recordings/
 docs/report.html
 HANDOFF.md
+
+# The local report reads generated data and recordings.
+docs/report-builder/*.json
+docs/report-builder/data/
