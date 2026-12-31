@@ -79,6 +79,7 @@ function library() {
       "</b> " +
       esc(l.text) +
       " <small> · " +
+      (l.id.startsWith("movie/") ? "film · " : "god-emperor · ") +
       l.takes.length +
       "</small>";
     row.draggable = true;
@@ -140,7 +141,9 @@ function choose(t) {
   $("#takeLabel").textContent = pair
     ? "Take " + (pair.indexOf(t) ? "B" : "A")
     : t.label;
-  $("#takeMeta").textContent = t.original ? "Reference recording" : "Recording";
+  $("#takeMeta").textContent = t.original
+    ? "Reference recording"
+    : t.note || "Recording";
   $("#favorite").hidden = !!pair;
   $("#favorite").textContent = "☆";
   recordings();
@@ -228,7 +231,9 @@ $("#pair").onclick = () => {
 function relevant() {
   return state.requirements.filter(
     (q) =>
-      !q.retired && (!q.line || q.line === line.id) && (!q.line || take.film),
+      !q.retired &&
+      (!q.line || q.line === line.id) &&
+      (q.group !== "Film Line Reproduction" || take.film),
   );
 }
 function render() {

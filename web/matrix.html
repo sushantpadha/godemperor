@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Listening Room · Matrix</title>
+    <link rel="stylesheet" href="/web/style.css" />
+    <style>
+      main.m { padding: 16px 24px; }
+      .pick { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+      .pick b { min-width: 90px; }
+      .help { color: var(--muted); margin: 8px 0; }
+      .grid { overflow: auto; max-height: calc(100vh - 210px); border: 1px solid var(--line); }
+      table.mx { border-collapse: separate; border-spacing: 0; background: var(--card); }
+      .mx th, .mx td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; }
+      .mx thead th { position: sticky; top: 0; background: #eef0ea; z-index: 2; min-width: 150px; text-align: left; }
+      .mx tbody th { position: sticky; left: 0; background: #eef0ea; z-index: 1; width: 220px; min-width: 220px; text-align: left; font-weight: 500; }
+      .mx th small { display: block; color: var(--muted); font-weight: 400; }
+      .mx textarea { width: 100%; margin-top: 6px; }
+      .cell { display: flex; gap: 4px; min-width: 165px; }
+      .t { min-width: 34px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; }
+      .t.heard { background: #e6e9e3; }
+      .t.best { background: var(--accent); color: #fff; }
+      .t.ok { background: #cfe3d5; }
+      .t.bad { background: #f0d3d3; text-decoration: line-through; }
+      .t.cur { outline: 3px solid var(--warm); }
+      .t.generic { border: 2px dashed var(--danger); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div><p class="eyebrow">GODEMPEROR</p><h1>Matrix</h1></div>
+      <div class="top-actions">
+        <span id="status">Loading…</span>
+        <a href="/" style="color: white">Listening Room</a>
+      </div>
+    </header>
+    <main class="m">
+      <div class="pick"><b>Film clips</b><span id="film" class="cell" style="flex-wrap: wrap"></span></div>
+      <div class="pick"><b>Processing</b><select id="chain"></select></div>
+      <details>
+        <summary>Choose experiments and lines</summary>
+        <div class="pick" id="runs"><b>Experiments</b></div>
+        <div class="pick" id="rows"><b>Lines</b></div>
+      </details>
+      <p class="help">
+        Click a number to play. <b>←/→</b> previous or next take, <b>space</b> replay,
+        <b>1</b> bad, <b>2</b> good, <b>3</b> best, <b>0</b> clear, <b>A</b> play onward, <b>[ ]</b> switch processing on the same take.
+        A dashed border marks a take likely to be the generic voice.
+        Marks and notes save as you go.
+      </p>
+      <div class="grid"><table class="mx" id="matrix"></table></div>
+    </main>
+    <script src="/web/matrix.js"></script>
+  </body>
+</html>

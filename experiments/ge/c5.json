@@ -1,0 +1,141 @@
+[
+ {
+  "run": "17-ref-dr040509",
+  "model": "1.7b",
+  "refs": [
+   "dr04",
+   "dr05",
+   "dr09"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-drl040509",
+  "model": "1.7b",
+  "refs": [
+   "drl04",
+   "drl05",
+   "drl09"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-dr040802",
+  "model": "1.7b",
+  "refs": [
+   "dr04",
+   "dr08",
+   "dr02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-drl040802",
+  "model": "1.7b",
+  "refs": [
+   "drl04",
+   "drl08",
+   "drl02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-04050910",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "05",
+   "09",
+   "10"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-10040509",
+  "model": "1.7b",
+  "refs": [
+   "10",
+   "04",
+   "05",
+   "09"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-04050911",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "05",
+   "09",
+   "11"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040905",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "09",
+   "05"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ }
+]

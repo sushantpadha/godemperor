@@ -1,0 +1,33 @@
+{
+ "dev": {
+  "lw-bureaucracy": ["long-word", "Your bureaucracy is extraordinary."],
+  "lw-unquestionably": ["long-word", "That was unquestionably predictable."],
+  "lw-procrastination": ["long-word", "Congratulations on your procrastination."],
+  "lw-photosynthesis": ["long-word", "Photosynthesis. Remarkable."],
+  "lw-interdimensional": ["long-word", "Interdimensional incompetence."],
+  "lw-parliamentary": ["long-word", "The parliamentary subcommittee has disappointed me."],
+  "ls-one-thing": ["long-sentence", "I asked you to do one thing for me, and you did not do it, so now we will all sit here and think about what you have done."],
+  "ls-car": ["long-sentence", "If you want to be the one who tells him that the car is not in the lot where you left it, then go, but do not ask me to come with you."],
+  "lm-printer": ["long-mixed", "I have conquered nations, rewritten the laws of physics, and negotiated with cosmic entities, yet somehow your printer remains beyond my considerable abilities."],
+  "c-meeting": ["conversation", "Oh, good. Another meeting."],
+  "c-turning-off": ["conversation", "Did you try turning it off and on again?"],
+  "c-disappointed": ["conversation", "I am not angry. I am merely disappointed in all of you."],
+  "m-cooked": ["meme", "Bro really thought he cooked."],
+  "m-skill": ["meme", "Skill issue."],
+  "m-pizza": ["meme", "Doom does not order pizza. Pizza is delivered to Doom."],
+  "a-controller": ["accent", "Bring me the red controller, in order."],
+  "a-latveria": ["accent", "Latveria does not negotiate."]
+ },
+ "holdout": {
+  "h-autobiography": ["long-word", "Your autobiography would be extraordinarily brief."],
+  "h-proposal": ["long-sentence", "I have reviewed your proposal, and I have several thousand objections."],
+  "h-hero": ["conversation", "Ah. The hero returns, with absolutely nothing."],
+  "h-fail": ["long-sentence", "Please continue. I enjoy watching you fail in such detail."],
+  "h-crypto": ["meme", "Cryptocurrency is not a personality."],
+  "h-wifi": ["accent", "The password is Doom, as it should be."],
+  "h-yoghurt": ["long-mixed", "Somebody ate my yoghurt, and that somebody will answer for it."],
+  "h-subscription": ["long-word", "Unfortunately, your subscription to my patience has expired."],
+  "h-microwave": ["meme", "Do not reheat fish in the communal microwave."],
+  "h-richards": ["conversation", "Richards, this is why nobody invites you to anything."]
+ }
+}

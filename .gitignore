@@ -18,3 +18,11 @@ private/
 *.m4a
 *.flac
 *.ogg
+
+# Published generated dialogue.
+!/demos/red-controller.mp3
+!/demos/disappointed.mp3
+!/demos/turning-it-off.mp3
+
+# Local model weights.
+.models/

@@ -1,0 +1,55 @@
+[
+ {
+  "model": "1.7b",
+  "refs": [
+   "07",
+   "04"
+  ],
+  "takes": 4,
+  "seed": 101,
+  "lines": "dev",
+  "run": "17-base"
+ },
+ {
+  "model": "1.7b",
+  "refs": [
+   "07",
+   "04"
+  ],
+  "takes": 4,
+  "seed": 101,
+  "lines": "dev",
+  "run": "17-xvec",
+  "xvec": true
+ },
+ {
+  "model": "1.7b",
+  "refs": [
+   "07",
+   "04"
+  ],
+  "takes": 4,
+  "seed": 101,
+  "lines": "dev",
+  "run": "17-rep11",
+  "sampling": {
+   "repetition_penalty": 1.15
+  }
+ },
+ {
+  "model": "0.6b",
+  "refs": [
+   "07",
+   "04"
+  ],
+  "takes": 4,
+  "seed": 101,
+  "lines": "dev",
+  "run": "06-xvec-rep11-split",
+  "xvec": true,
+  "split": "comma",
+  "sampling": {
+   "repetition_penalty": 1.1
+  }
+ }
+]

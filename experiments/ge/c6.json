@@ -1,0 +1,92 @@
+[
+ {
+  "run": "17-ref-04080205",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "08",
+   "02",
+   "05"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-05040802",
+  "model": "1.7b",
+  "refs": [
+   "05",
+   "04",
+   "08",
+   "02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040805",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "08",
+   "05"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040801",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "08",
+   "01"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040802t",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "08",
+   "02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "c-meeting",
+   "ls-one-thing",
+   "m-pizza"
+  ],
+  "sampling": {
+   "temperature": 1.15
+  }
+ }
+]

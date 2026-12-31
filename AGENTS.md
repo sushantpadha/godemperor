@@ -1,5 +1,3 @@
-- Read [../AGENTS.md](../AGENTS.md) for the folders shared with v4.1.
-- Make a line with `.venv/bin/python pipeline.py "Line."`; [README.md](README.md) lists the options and the worker.
-- For the rebuild, archive, viewer, experiments and grading, read [the evaluation workflow](docs/evaluation.md).
-- For voice and grading terms, read [the glossary](docs/glossary.md).
-- Start the desktop viewer with `python3 room.py`. Read [the catalog and reviews](http://127.0.0.1:8765/api) or [the local data guide](README.md#local-data).
+- Render dialogue with `.venv/bin/python pipeline.py "Line."`. See [README.md](README.md) for version selection.
+- Start the Listening Room with `python3 room.py`. Run its tests with `python3 -m unittest test_room`.
+- For setup, experiments, grading and the frozen baseline, use the [docs index](docs/README.md).

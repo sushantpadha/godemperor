@@ -4,7 +4,7 @@ Use the Listening Room for all six phases. Keep the main checkout independent of
 
 ## Preserve the starting point
 
-Version 4.1 is kept for testing in `../v4.1`, a git worktree of this repository. A worktree shares Git history, so it is no backup. No independent archive exists. Back up both folders and `../temp` before a change that could lose recordings.
+The source for v4.1 lives on `legacy/v4.1`. On the original machine, the frozen baseline and local audio are in `../v4.1`. Back up both folders and `../temp` before changing the recordings.
 
 ## Build the viewer before experiments
 

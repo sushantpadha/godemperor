@@ -1,0 +1,135 @@
+[
+ {
+  "run": "17-ref-0409",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "09"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040902",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "09",
+   "02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040802",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "08",
+   "02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-040908",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "09",
+   "08"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-090504",
+  "model": "1.7b",
+  "refs": [
+   "09",
+   "05",
+   "04"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-04050902",
+  "model": "1.7b",
+  "refs": [
+   "04",
+   "05",
+   "09",
+   "02"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ },
+ {
+  "run": "17-ref-clean040509",
+  "model": "1.7b",
+  "refs": [
+   "c04",
+   "c05",
+   "c09"
+  ],
+  "takes": 3,
+  "seed": 101,
+  "lines": [
+   "a-controller",
+   "a-latveria",
+   "c-meeting",
+   "lw-parliamentary",
+   "ls-one-thing",
+   "m-pizza"
+  ]
+ }
+]

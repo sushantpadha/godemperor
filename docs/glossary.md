@@ -4,6 +4,15 @@ How a written line becomes a recording, and how we decide it is good enough.
 
 ## Language
 
+**God-emperor mode**:
+You give Doom a **Line** and he delivers it with deadpan sarcasm by default.
+
+**Film mode**:
+You give Doom a **Line** and cues for how to perform it in a scene. The cues can include sound or video.
+
+**Accent**:
+How Doom pronounces words, including which syllables he stresses. You can recognize his voice even when he gets the accent wrong.
+
 **Line**:
 The complete text the character says in one recording.
 _Avoid_: prompt, script

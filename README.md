@@ -1,56 +1,62 @@
 # godemperor
 
-I use this to make and compare takes of a film villain's lines. [Read the evaluation workflow](docs/evaluation.md) for how I judge a take.
+I use this to make and compare takes of a film villain's lines. The first goal is a deep, deliberate voice that can deliver dry sarcasm on dialogue it has never seen.
 
-Run `python3 room.py` and open [Listening Room](http://127.0.0.1:8765) on this computer. The desktop viewer uses Python's standard library. To try it, put a WAV you can use at `examples/demo/take-01.wav` and reload the page. Add `examples/demo/line.txt` if you want a transcript. The viewer also reads MP3, FLAC, M4A and Ogg files.
+**v5.1 is the current stable pipeline and the voice is still a work in progress.** It uses Qwen3-TTS 1.7B Base and three reference clips for new dialogue. My existing takes and reviews are still in the local Listening Room.
 
-Drag lines into priority order. Select a recording to play it. Compare hides the two labels while you vote. With my local film recordings, I compare deadpan and threatening takes with the same number on lines 01 and 03. Use the star to save a copy for yourself.
+## Hear the voice
 
-Edit draft requirements before approving them. Clear a rule to retire it or enter multiple lines to split it. Drag over the waveform to loop a phrase or attach a note. Space toggles playback. Use the arrow keys to seek.
+These are generated takes of original dialogue. All three use the 1.7B model and the default reference set.
 
-## Make a line
+- [Bring me the red controller, in order.](demos/red-controller.mp3)
+- [Did you try turning it off and on again?](demos/turning-it-off.mp3)
+- [I am not angry. I am merely disappointed in all of you.](demos/disappointed.mp3)
 
-Rendering needs the CUDA environment, cached models and reference WAVs described below.
+## Quickstart
+
+Clone the repo and run the Listening Room with Python 3.10 or newer. The viewer uses the standard library and runs without a GPU.
+
+```sh
+git clone https://github.com/sushantpadha/godemperor.git
+cd godemperor
+python3 room.py
+```
+
+Open the [Listening Room](http://127.0.0.1:8765). Copy the demo MP3s into `examples/demo/` and reload to hear them there. For your own recordings, add a `line.txt` beside the takes to show the transcript. The viewer reads WAV, MP3, FLAC, M4A and Ogg.
+
+The Listening Room lets you drag lines into priority order, compare takes with their labels hidden, loop a phrase, grade requirements and leave notes. Use the star to save a copy for yourself. On the [experiment matrix](http://127.0.0.1:8765/matrix), compare batches of the same line across settings.
+
+## Generate a line
+
+Install the [CUDA environment and model weights](docs/development.md) and add your local reference recordings first.
 
 ```sh
 .venv/bin/python pipeline.py "Bring me the red controller."
-.venv/bin/python pipeline.py --movie 05 --takes 6
-.venv/bin/python pipeline.py --temp "Just trying this."
+.venv/bin/python pipeline.py run --movie 05 --takes 6
 ```
 
-This is the current v5 recipe, and no take from it is approved yet. New lines go to `examples/`, film lines to `private/runs/`. `--temp` writes to `temp/`, which v4.1 shares. Film lines 01, 03, 04 and 05 use their hand-tuned timing in the paced copy.
+Both forms use the loaded version or default to v5.1. Use `|` for a 700 ms pause between phrases. New dialogue goes to `examples/` and film runs go to `private/runs/`. Use `--temp` for scratch output and `-f wav` for 24-bit WAV. The pipeline defaults to MP3 and sorts takes by the word aligner's error count.
 
-## Keep the model loaded
-
-Loading takes about 8 seconds. To pay that once, load a version, render through it and unload it:
+Load a version to reuse its model for several renders. Loading prints the recipe, reference clips, model path, GPU and process ID.
 
 ```sh
-python3 worker.py load v5           # or v4.1
-python3 worker.py run v5 --temp "Just trying this."
-python3 worker.py unload all
+.venv/bin/python pipeline.py load
+.venv/bin/python pipeline.py run "Oh, good. Another meeting."
+.venv/bin/python pipeline.py status
+.venv/bin/python pipeline.py unload
 ```
 
-`run` passes its arguments to that version's `pipeline.py`. Each loaded version holds its own copy of the model on the GPU, so load one at a time on 6 GB.
+## Research and experiments
 
-## Setup on this machine
+Start with the [research guide](docs/research/README.md). The [December 28 report](docs/research/voice-cloning-report.html) walks through a render, with model diagrams, acoustic plots, reference comparisons and the limits of automatic screening. Open the HTML file in a browser from your checkout.
 
-v4.1 sits beside this folder in `../v4.1`. Both use `../.venv`, which borrows torch from the `aiml` venv. Models are in `/mnt/data/models/`.
+Experiments cover Qwen VoiceDesign for acting directions, 0.6B and 1.7B reference cloning, F5-TTS, x-vector-only cloning, sampling, pause timing, pitch, grit and breath. The guide links each approach to its scripts and results.
 
-`experiments/bench.py` measured these speeds on an RTX 4050 6 GB, in seconds of audio per second:
+## Next
 
-| Model | SDPA, one take | faster-qwen3-tts, one take | SDPA, six takes |
-| --- | --- | --- | --- |
-| 0.6B Base | 0.94 | 2.04 | 3.86 |
-| 1.7B VoiceDesign | 0.83 | 1.64 | not measured |
+1. Tune the reference clips for deadpan delivery. Compare clip choice, order and trimming against the same lines, then try the recipe on unseen dialogue.
+2. Develop a separate film mode with more control over timing, emphasis and shifts in emotion. Work toward the depth and weight of a film performance.
 
-Render takes in batches where you can, and use `faster-qwen3-tts` for single takes. Loading takes 7 to 15 seconds.
+## Install and develop
 
-## Local data
-
-The viewer indexes audio under `movie/`, `examples/`, `temp/`, `tests/recordings/` and `private/runs/<experiment>/<film number>/`. Refresh after adding recordings. A sibling `line.txt` supplies the transcript. Keep file paths stable because recording IDs include the path and audio bytes.
-
-Back up `private/` along with the original audio. The SQLite database holds review revisions. Export saves the current catalog and grades as JSON. The [history index](http://127.0.0.1:8765/history) lists revision numbers. Open `/history/NUMBER` for older grades against the current catalog.
-
-## Experiments
-
-The research scripts use the local ML environment. Run `.venv/bin/python experiments/calibrate.py .` for the pitch check. Run `.venv/bin/python experiments/actor.py` for a new set of 12 VoiceDesign readings on the GPU. This tests acting directions before voice conversion. See the [evaluation workflow](docs/evaluation.md) for acceptance criteria and [legacy feedback](docs/legacy/FEEDBACK.md) for earlier listening notes.
+The [development guide](docs/development.md) covers dependencies, models, local data and tests. The [docs index](docs/README.md) links the evaluation workflow, terms, and archived v4.1 notes.

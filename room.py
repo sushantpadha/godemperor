@@ -67,6 +67,7 @@ def catalog():
                 info = json.loads(details.read_text())
                 take["film"] = info.get("film", False)
                 take["words"] = info.get("words", [])
+                take["note"] = info.get("note", "")
             item["takes"].append(take)
     for item in lines.values():
         item["takes"].sort(
@@ -156,6 +157,8 @@ class Handler(BaseHTTPRequestHandler):
             "/": "index.html",
             "/web/app.js": "app.js",
             "/tools.js": "tools.js",
+            "/matrix": "matrix.html",
+            "/web/matrix.js": "matrix.js",
             "/web/style.css": "style.css",
         }
         if url in static:
